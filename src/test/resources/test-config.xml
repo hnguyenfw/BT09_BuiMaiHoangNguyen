@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:mvc="http://www.springframework.org/schema/mvc"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xsi:schemaLocation="
+           http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd
+           http://www.springframework.org/schema/mvc http://www.springframework.org/schema/mvc/spring-mvc.xsd
+           http://www.springframework.org/schema/context http://www.springframework.org/schema/context/spring-context.xsd">
+
+    <!-- Nạp tầng Data Access (DataSource H2, JPA EntityManagerFactory, Repositories) cho Service -->
+    <import resource="file:src/main/webapp/WEB-INF/spring/xml-data-access-objects.xml"/>
+
+    <!-- Quét thành phần cho tầng Controller, Service và Util -->
+    <context:component-scan base-package="com.restful.api.controller, com.restful.api.service, com.restful.api.util"/>
+
+    <!-- Kích hoạt Annotation MVC (@RequestMapping, @Valid, Jackson JSON) -->
+    <!-- Lưu ý: Lược bỏ viewResolver và mvc:resources theo đúng chuẩn test-config.xml -->
+    <mvc:annotation-driven/>
+
+</beans>

@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Spring MVC Static Entry - index.html</title>
+    <link rel="stylesheet" href="resources/css/style.css">
+    <link rel="stylesheet" href="css/mystyles.css">
+</head>
+<body>
+<header class="site-header">
+    <div class="container header-inner">
+        <div>
+            <span class="badge">Static Resource &bull; &lt;mvc:resources mapping="/*.html" location="/"/&gt;</span>
+            <h1>Spring MVC Web Application (WAR)</h1>
+            <p class="subtitle">Tệp tĩnh <code>/index.html</code> được phục vụ trực tiếp qua luồng <code>&lt;mvc:resources/&gt;</code>.</p>
+        </div>
+        <nav class="main-nav">
+            <a href="home" class="nav-link active">Vào Dashboard JSP &rarr;</a>
+            <a href="products" class="nav-link">Danh mục Sản phẩm</a>
+            <a href="ajax" class="nav-link">Quản trị AJAX</a>
+        </nav>
+    </div>
+</header>
+<main class="container">
+    <section class="card hero-banner">
+        <img src="images/placeholder.svg" alt="Spring MVC Architecture" width="72" height="72">
+        <div>
+            <h2>Kiến trúc phân tầng XML Context đã sẵn sàng</h2>
+            <p class="muted">
+                Điểm vào <code>WEB-INF/web.xml</code> nạp <code>root-context.xml</code> qua <code>ContextLoaderListener</code>
+                và <code>servlet-context.xml</code> qua <code>DispatcherServlet</code>.
+            </p>
+            <div class="detail-actions">
+                <a href="home" class="btn btn-primary">Mở Trang chủ MVC (/home)</a>
+                <a href="products/new" class="btn btn-outline">Tạo Sản phẩm (@ModelAttribute)</a>
+                <a href="api/v1/categories" class="btn btn-outline">Xem JSON Categories</a>
+                <a href="api/v1/products" class="btn btn-outline">Xem JSON Products</a>
+            </div>
+        </div>
+    </section>
+</main>
+</body>
+</html>

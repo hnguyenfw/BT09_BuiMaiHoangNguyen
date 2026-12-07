@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="
+           http://www.springframework.org/schema/beans http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <!-- Root Context: Gom nhóm cấu hình tầng Truy xuất dữ liệu (DAO/JPA) và tầng Nghiệp vụ (Service) -->
+    <import resource="xml-data-access-objects.xml"/>
+    <import resource="xml-services.xml"/>
+
+</beans>
