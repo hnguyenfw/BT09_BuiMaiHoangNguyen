@@ -95,6 +95,29 @@ class TomcatDeploymentIT {
         HttpResponse<String> productsJson = sendGet("/api/v1/products");
         assertEquals(200, productsJson.statusCode());
         assertTrue(productsJson.body().contains("Áo Sơ Mi Oxford Nam"));
+
+        // 6. Kiểm chứng các trang Thymeleaf 3.1 (/thymeleaf/home & /thymeleaf/manage) và GraphQL (/graphql) trên Tomcat 9
+        HttpResponse<String> thymeleafHome = sendGet("/thymeleaf/home");
+        assertEquals(200, thymeleafHome.statusCode());
+        assertTrue(thymeleafHome.body().contains("graphql-home-app"));
+        assertTrue(thymeleafHome.body().contains("/api/graphql"));
+
+        HttpResponse<String> thymeleafManage = sendGet("/thymeleaf/manage");
+        assertEquals(200, thymeleafManage.statusCode());
+        assertTrue(thymeleafManage.body().contains("graphql-manage-app"));
+
+        HttpRequest gqlPriceAsc = HttpRequest.newBuilder()
+                .uri(URI.create(BASE_URL + "/graphql"))
+                .header("Content-Type", "application/json")
+                .header("Accept", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(
+                        "{\"query\":\"query { productsSortedByPriceAsc { id name price } categoriesPage(page:0,size:3) { totalElements totalPages items { id name } } }\"}",
+                        StandardCharsets.UTF_8))
+                .build();
+        HttpResponse<String> gqlRes = httpClient.send(gqlPriceAsc, HttpResponse.BodyHandlers.ofString(StandardCharsets.UTF_8));
+        assertEquals(200, gqlRes.statusCode());
+        assertTrue(gqlRes.body().contains("\"productsSortedByPriceAsc\""));
+        assertTrue(gqlRes.body().contains("\"categoriesPage\""));
     }
 
     private HttpResponse<String> sendGet(String path) throws Exception {

@@ -1,5 +1,6 @@
 package com.restful.api.service.impl;
 
+import com.restful.api.dto.PageResult;
 import com.restful.api.dto.ProductForm;
 import com.restful.api.entity.Category;
 import com.restful.api.entity.Product;
@@ -9,6 +10,10 @@ import com.restful.api.service.ProductService;
 import com.restful.api.util.ResourceNotFoundException;
 import java.util.List;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -34,11 +39,55 @@ public class ProductServiceImpl implements ProductService {
 
     @Override
     @Transactional(readOnly = true)
+    public List<Product> findAllOrderByPriceAsc() {
+        return productRepository.findAllByOrderByPriceAsc();
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public List<Product> findByCategoryId(Long categoryId) {
+        if (categoryId == null) {
+            throw new ResourceNotFoundException("Category id không được null");
+        }
+        categoryRepository.findById(categoryId)
+                .orElseThrow(() -> new ResourceNotFoundException("Không tìm thấy Category với id: " + categoryId));
+        return productRepository.findByCategoryIdOrderByPriceAsc(categoryId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public List<Product> search(String keyword) {
         if (keyword == null || keyword.isBlank()) {
             return productRepository.findAll();
         }
         return productRepository.findByNameContainingIgnoreCase(keyword.trim());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResult<Product> searchPaginated(String keyword, Long categoryId, int page, int size, String sortDir) {
+        int safePage = Math.max(page, 0);
+        int safeSize = (size <= 0) ? 5 : Math.min(size, 50);
+        Sort.Direction direction = (sortDir != null && "desc".equalsIgnoreCase(sortDir.trim()))
+                ? Sort.Direction.DESC
+                : Sort.Direction.ASC;
+        Sort sort = Sort.by(direction, "price").and(Sort.by("id").ascending());
+        Pageable pageable = PageRequest.of(safePage, safeSize, sort);
+
+        boolean hasKeyword = keyword != null && !keyword.isBlank();
+        String trimmedKeyword = hasKeyword ? keyword.trim() : null;
+
+        Page<Product> pageData;
+        if (categoryId != null && hasKeyword) {
+            pageData = productRepository.findByCategoryIdAndNameContainingIgnoreCase(categoryId, trimmedKeyword, pageable);
+        } else if (categoryId != null) {
+            pageData = productRepository.findByCategoryId(categoryId, pageable);
+        } else if (hasKeyword) {
+            pageData = productRepository.findByNameContainingIgnoreCase(trimmedKeyword, pageable);
+        } else {
+            pageData = productRepository.findAll(pageable);
+        }
+        return PageResult.from(pageData);
     }
 
     @Override

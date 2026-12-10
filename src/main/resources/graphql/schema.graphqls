@@ -1,0 +1,77 @@
+type Category {
+    id: ID!
+    name: String!
+    icon: String
+}
+
+type Product {
+    id: ID!
+    name: String!
+    price: Float!
+    description: String
+    image: String
+    category: Category
+}
+
+type CategoryPage {
+    items: [Category!]!
+    page: Int!
+    size: Int!
+    totalElements: Int!
+    totalPages: Int!
+    hasNext: Boolean!
+    hasPrevious: Boolean!
+}
+
+type ProductPage {
+    items: [Product!]!
+    page: Int!
+    size: Int!
+    totalElements: Int!
+    totalPages: Int!
+    hasNext: Boolean!
+    hasPrevious: Boolean!
+}
+
+input CategoryInput {
+    name: String!
+    icon: String
+}
+
+input ProductInput {
+    name: String!
+    price: Float!
+    description: String
+    image: String
+    categoryId: ID
+}
+
+type Query {
+    # 1. Hiển thị tất cả product có price từ thấp đến cao
+    productsSortedByPriceAsc: [Product!]!
+
+    # 2. Lấy tất cả product của 01 category
+    productsByCategory(categoryId: ID!): [Product!]!
+
+    # 3. Tìm kiếm & phân trang trên bảng Product và Category
+    productsPage(keyword: String, categoryId: ID, page: Int = 0, size: Int = 5, sortDir: String = "asc"): ProductPage!
+    categoriesPage(keyword: String, page: Int = 0, size: Int = 5): CategoryPage!
+
+    # Truy vấn danh sách & chi tiết đơn lẻ
+    categories: [Category!]!
+    categoryById(id: ID!): Category
+    products: [Product!]!
+    productById(id: ID!): Product
+}
+
+type Mutation {
+    # CRUD Category
+    createCategory(input: CategoryInput!): Category!
+    updateCategory(id: ID!, input: CategoryInput!): Category!
+    deleteCategory(id: ID!): Boolean!
+
+    # CRUD Product
+    createProduct(input: ProductInput!): Product!
+    updateProduct(id: ID!, input: ProductInput!): Product!
+    deleteProduct(id: ID!): Boolean!
+}

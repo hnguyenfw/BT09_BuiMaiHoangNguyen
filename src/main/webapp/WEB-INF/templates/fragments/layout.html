@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title th:text="#{th.title}">GraphQL &amp; Thymeleaf AJAX Portal</title>
+</head>
+<body>
+
+<header class="site-header gql-site-header" th:fragment="header(activePage)">
+    <div class="container header-inner">
+        <div class="header-brand">
+            <span class="badge">Spring MVC 5 &bull; Thymeleaf 3.1 &bull; GraphQL AJAX (POST /graphql)</span>
+            <h1 th:text="#{th.title}">Cổng Thương Mại GraphQL &amp; Thymeleaf AJAX</h1>
+            <p class="subtitle" th:text="#{th.subtitle}">
+                Truy vấn sản phẩm giá thấp đến cao, lọc theo danh mục và CRUD phân trang qua GraphQL
+            </p>
+            <div class="lang-bar" role="navigation" aria-label="Chuyển đổi ngôn ngữ">
+                <span>i18n:</span>
+                <a href="?lang=vi">Tiếng Việt (VI)</a>
+                <a href="?lang=en">English (EN)</a>
+            </div>
+        </div>
+
+        <nav class="main-nav" aria-label="Điều hướng chính">
+            <a th:href="@{/thymeleaf/home}"
+               th:class="${activePage == 'home' ? 'nav-link active' : 'nav-link'}"
+               th:attr="aria-current=${activePage == 'home' ? 'page' : null}"
+               th:text="#{nav.thymeleafHome}">Trang chủ Thymeleaf + GraphQL</a>
+            <a th:href="@{/thymeleaf/manage}"
+               th:class="${activePage == 'manage' ? 'nav-link active' : 'nav-link'}"
+               th:attr="aria-current=${activePage == 'manage' ? 'page' : null}"
+               th:text="#{nav.thymeleafManage}">CRUD &amp; Phân trang GraphQL</a>
+            <a th:href="@{/home}"
+               class="nav-link"
+               th:text="#{nav.dashboard}">Trang chủ JSP</a>
+            <a th:href="@{/index.html}"
+               class="nav-link"
+               th:text="#{nav.staticHtml}">Trang tĩnh (index.html)</a>
+        </nav>
+    </div>
+</header>
+
+<footer class="gql-footer" th:fragment="footer">
+    <div class="container gql-footer-inner">
+        <div>
+            <strong>Spring Web MVC + Thymeleaf 3.1 + GraphQL Java Architecture</strong>
+            <p class="muted">
+                Giao diện render qua <code>SpringTemplateEngine</code> (<code>order=1</code>) kết hợp Fetch AJAX tới endpoint duy nhất
+                <code th:text="@{/graphql}">/graphql</code>.
+            </p>
+        </div>
+        <div class="gql-footer-links">
+            <a th:href="@{/thymeleaf/home}" class="pill" th:text="#{nav.thymeleafHome}">Thymeleaf Home</a>
+            <a th:href="@{/thymeleaf/manage}" class="pill" th:text="#{nav.thymeleafManage}">GraphQL CRUD</a>
+            <a th:href="@{/home}" class="pill" th:text="#{nav.dashboard}">JSP Dashboard</a>
+        </div>
+    </div>
+</footer>
+
+</body>
+</html>

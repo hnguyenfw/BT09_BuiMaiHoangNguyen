@@ -1,0 +1,366 @@
+<!DOCTYPE html>
+<html lang="vi" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="|#{nav.thymeleafManage} - #{th.title}|">CRUD &amp; Phân trang GraphQL</title>
+    <link rel="stylesheet" th:href="@{/resources/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/mystyles.css}">
+    <link rel="stylesheet" th:href="@{/css/graphql-thymeleaf.css}">
+    <script th:src="@{/js/graphql-app.js}" defer></script>
+</head>
+<body>
+
+<header th:replace="~{fragments/layout :: header('manage')}"></header>
+
+<main id="graphql-manage-app"
+      class="container gql-app"
+      th:attr="data-graphql-url=@{/graphql},data-placeholder-img=@{/images/placeholder.svg},data-home-url=@{/thymeleaf/home}">
+
+    <!-- Top Workspace Intro & Quick Navigation -->
+    <section class="card gql-manage-hero" aria-labelledby="manage-page-heading">
+        <div class="gql-section-header">
+            <div>
+                <span class="pill">Dedicated Management Console &bull; GraphQL Mutations &amp; Paginated Queries</span>
+                <h2 id="manage-page-heading" th:text="#{th.manage.heading}">
+                    Quản trị CRUD, Tìm kiếm &amp; Phân trang (Product &amp; Category)
+                </h2>
+                <p class="muted">
+                    Quản lý toàn diện hai bảng <strong>Product</strong> và <strong>Category</strong> qua GraphQL AJAX
+                    (<code th:text="@{/graphql}">/graphql</code>) sử dụng hộp thoại chuẩn HTML5 <code>&lt;dialog&gt;</code>.
+                </p>
+            </div>
+            <div class="gql-header-actions">
+                <a th:href="@{/thymeleaf/home}" class="btn btn-outline">
+                    &larr; Về Trang chủ Showcase (Giá Thấp &rarr; Cao)
+                </a>
+            </div>
+        </div>
+
+        <!-- Chế độ hiển thị bảng trên trang Manage -->
+        <div class="gql-tabs" role="tablist" aria-label="Chế độ hiển thị bảng dữ liệu">
+            <button type="button"
+                    role="tab"
+                    id="tab-btn-both"
+                    class="gql-tab-btn active"
+                    aria-selected="true"
+                    data-tab-target="both">
+                Hiển thị cả 2 bảng (Product &amp; Category)
+            </button>
+            <button type="button"
+                    role="tab"
+                    id="tab-btn-products"
+                    class="gql-tab-btn"
+                    aria-selected="false"
+                    aria-controls="panel-products"
+                    data-tab-target="products">
+                Chỉ Bảng Product
+            </button>
+            <button type="button"
+                    role="tab"
+                    id="tab-btn-categories"
+                    class="gql-tab-btn"
+                    aria-selected="false"
+                    aria-controls="panel-categories"
+                    data-tab-target="categories">
+                Chỉ Bảng Category
+            </button>
+        </div>
+    </section>
+
+    <!-- Accessible Live Status Toast / Banner -->
+    <output id="gql-status-banner" class="gql-status-banner" role="status" aria-live="polite">
+        Đang đồng bộ dữ liệu phân trang Product &amp; Category từ GraphQL...
+    </output>
+
+    <!-- =================================================================== -->
+    <!-- BẢNG 1: QUẢN TRỊ PRODUCT (SEARCH + FILTER + SORT + PAGINATION)      -->
+    <!-- =================================================================== -->
+    <section id="panel-products" class="card gql-section-card" aria-labelledby="manage-products-heading">
+        <div class="gql-section-header">
+            <div>
+                <span class="pill">GraphQL Query: <code>productsPage</code> &bull; Mutations: <code>createProduct</code> / <code>updateProduct</code> / <code>deleteProduct</code></span>
+                <h3 id="manage-products-heading">1. Bảng Product (Tìm kiếm, Lọc Category, Sắp xếp giá &amp; Phân trang)</h3>
+            </div>
+            <div class="gql-header-actions">
+                <button type="button" id="btn-open-create-product" class="btn btn-primary">
+                    + Thêm Product
+                </button>
+            </div>
+        </div>
+
+        <form id="prod-filter-form" class="gql-filter-bar" aria-label="Bộ lọc và phân trang Product">
+            <div class="gql-filter-field gql-filter-grow">
+                <label for="prod-search-keyword">Tìm kiếm từ khóa</label>
+                <input type="search"
+                       id="prod-search-keyword"
+                       class="form-control"
+                       placeholder="Nhập tên hoặc mô tả Product...">
+            </div>
+            <div class="gql-filter-field">
+                <label for="prod-filter-category">Lọc theo Category</label>
+                <select id="prod-filter-category" class="form-control">
+                    <option value="">Tất cả Category</option>
+                    <option th:each="cat : ${categories}"
+                            th:value="${cat.id}"
+                            th:text="${cat.name}">Category</option>
+                </select>
+            </div>
+            <div class="gql-filter-field">
+                <label for="prod-sort-dir">Sắp xếp theo giá</label>
+                <select id="prod-sort-dir" class="form-control">
+                    <option value="asc" selected>Giá thấp &rarr; cao</option>
+                    <option value="desc">Giá cao &rarr; thấp</option>
+                </select>
+            </div>
+            <div class="gql-filter-field gql-filter-sm">
+                <label for="prod-page-size">Kích thước trang</label>
+                <select id="prod-page-size" class="form-control">
+                    <option value="3">3 dòng</option>
+                    <option value="5" selected>5 dòng</option>
+                    <option value="10">10 dòng</option>
+                </select>
+            </div>
+            <div class="gql-filter-actions">
+                <button type="submit" class="btn btn-outline">Tìm kiếm</button>
+                <button type="button" id="btn-prod-reset" class="btn btn-outline">Đặt lại</button>
+            </div>
+        </form>
+
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Bảng dữ liệu phân trang Product">
+            <table class="data-table gql-table">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Ảnh</th>
+                    <th>Tên Product</th>
+                    <th>Category</th>
+                    <th>Giá bán</th>
+                    <th>Mô tả</th>
+                    <th>Thao tác CRUD</th>
+                </tr>
+                </thead>
+                <tbody id="products-page-tbody">
+                <tr>
+                    <td colspan="7" class="muted">Đang tải dữ liệu phân trang Product...</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="gql-pagination-footer">
+            <span id="products-page-info" class="muted">Trang 1 / 1 &bull; Tổng 0 bản ghi</span>
+            <nav id="products-pagination-bar" class="gql-pagination" aria-label="Phân trang bảng Product"></nav>
+        </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- BẢNG 2: QUẢN TRỊ CATEGORY (SEARCH + PAGINATION + CRUD)              -->
+    <!-- =================================================================== -->
+    <section id="panel-categories" class="card gql-section-card" aria-labelledby="manage-categories-heading">
+        <div class="gql-section-header">
+            <div>
+                <span class="pill">GraphQL Query: <code>categoriesPage</code> &bull; Mutations: <code>createCategory</code> / <code>updateCategory</code> / <code>deleteCategory</code></span>
+                <h3 id="manage-categories-heading">2. Bảng Category (Tìm kiếm &amp; Phân trang Danh mục)</h3>
+            </div>
+            <div class="gql-header-actions">
+                <button type="button" id="btn-open-create-category" class="btn btn-primary">
+                    + Thêm Category
+                </button>
+            </div>
+        </div>
+
+        <form id="cat-filter-form" class="gql-filter-bar" aria-label="Bộ lọc và phân trang Category">
+            <div class="gql-filter-field gql-filter-grow">
+                <label for="cat-search-keyword">Tìm kiếm Category</label>
+                <input type="search"
+                       id="cat-search-keyword"
+                       class="form-control"
+                       placeholder="Nhập tên hoặc đường dẫn icon Category...">
+            </div>
+            <div class="gql-filter-field gql-filter-sm">
+                <label for="cat-page-size">Kích thước trang</label>
+                <select id="cat-page-size" class="form-control">
+                    <option value="3">3 dòng</option>
+                    <option value="5" selected>5 dòng</option>
+                    <option value="10">10 dòng</option>
+                </select>
+            </div>
+            <div class="gql-filter-actions">
+                <button type="submit" class="btn btn-outline">Tìm kiếm</button>
+                <button type="button" id="btn-cat-reset" class="btn btn-outline">Đặt lại</button>
+            </div>
+        </form>
+
+        <div class="table-responsive" tabindex="0" role="region" aria-label="Bảng dữ liệu phân trang Category">
+            <table class="data-table gql-table">
+                <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Tên Category</th>
+                    <th>Icon</th>
+                    <th>Tra cứu Product</th>
+                    <th>Thao tác CRUD</th>
+                </tr>
+                </thead>
+                <tbody id="categories-page-tbody">
+                <tr>
+                    <td colspan="5" class="muted">Đang tải dữ liệu phân trang Category...</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="gql-pagination-footer">
+            <span id="categories-page-info" class="muted">Trang 1 / 1 &bull; Tổng 0 bản ghi</span>
+            <nav id="categories-pagination-bar" class="gql-pagination" aria-label="Phân trang bảng Category"></nav>
+        </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- GRAPHQL QUERY & JSON PAYLOAD INSPECTOR                              -->
+    <!-- =================================================================== -->
+    <details class="card gql-inspector" id="gql-inspector" open>
+        <summary class="gql-inspector-summary">
+            <span>GraphQL Query &amp; JSON Payload Inspector</span>
+            <span class="gql-inspector-badges">
+                <span class="pill" id="gql-last-operation">POST /graphql</span>
+                <span class="muted" id="gql-last-latency">-- ms</span>
+            </span>
+        </summary>
+        <div class="gql-inspector-grid">
+            <div>
+                <h4>Request Payload (Query &amp; Variables)</h4>
+                <pre id="gql-last-query">// Chưa có truy vấn GraphQL nào được gửi.</pre>
+            </div>
+            <div>
+                <h4>Response JSON ({ data, errors })</h4>
+                <pre id="gql-last-response">{}</pre>
+            </div>
+        </div>
+    </details>
+
+    <!-- =================================================================== -->
+    <!-- NATIVE <dialog> MODALS FOR PRODUCT, CATEGORY & DELETE CONFIRMATION  -->
+    <!-- =================================================================== -->
+    <dialog id="product-dialog" class="gql-dialog" closedby="any" aria-labelledby="product-dialog-title">
+        <div class="gql-dialog-head">
+            <h3 id="product-dialog-title">Thêm Product mới</h3>
+            <form method="dialog" class="dialog-close-form">
+                <button type="submit" class="dialog-close-btn" aria-label="Đóng hộp thoại">&times;</button>
+            </form>
+        </div>
+        <form id="product-form" class="gql-dialog-body">
+            <input type="hidden" id="product-id" name="id">
+
+            <div class="form-field">
+                <label for="product-name">Tên Product <span class="req">*</span></label>
+                <input type="text" id="product-name" name="name" class="form-control"
+                       required maxlength="200" placeholder="Ví dụ: MacBook Air M3 13-inch">
+            </div>
+
+            <div class="form-row">
+                <div class="form-field">
+                    <label for="product-price">Giá bán ($) <span class="req">*</span></label>
+                    <input type="number" id="product-price" name="price" class="form-control"
+                           required min="0" step="0.01" placeholder="999.00">
+                </div>
+                <div class="form-field">
+                    <label for="product-category-id">Thuộc Category</label>
+                    <select id="product-category-id" name="categoryId" class="form-control">
+                        <option value="">-- Chưa phân loại --</option>
+                        <option th:each="cat : ${categories}"
+                                th:value="${cat.id}"
+                                th:text="${cat.name}">Category</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="form-field">
+                <label for="product-image">Đường dẫn Ảnh (Image URL / Path)</label>
+                <input type="text" id="product-image" name="image" class="form-control"
+                       maxlength="255" placeholder="images/placeholder.svg">
+            </div>
+
+            <div class="form-field">
+                <label for="product-description">Mô tả chi tiết</label>
+                <textarea id="product-description" name="description" class="form-control"
+                          rows="3" maxlength="500" placeholder="Mô tả cấu hình, tính năng nổi bật..."></textarea>
+            </div>
+
+            <p id="product-form-error" class="field-error" role="alert" hidden></p>
+
+            <div class="gql-dialog-actions">
+                <button type="submit" formmethod="dialog" formnovalidate value="cancel" class="btn btn-outline">
+                    Hủy
+                </button>
+                <button type="submit" id="product-submit-btn" class="btn btn-primary">
+                    Lưu Product
+                </button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="category-dialog" class="gql-dialog" closedby="any" aria-labelledby="category-dialog-title">
+        <div class="gql-dialog-head">
+            <h3 id="category-dialog-title">Thêm Category mới</h3>
+            <form method="dialog" class="dialog-close-form">
+                <button type="submit" class="dialog-close-btn" aria-label="Đóng hộp thoại">&times;</button>
+            </form>
+        </div>
+        <form id="category-form" class="gql-dialog-body">
+            <input type="hidden" id="category-id" name="id">
+
+            <div class="form-field">
+                <label for="category-name">Tên Category <span class="req">*</span></label>
+                <input type="text" id="category-name" name="name" class="form-control"
+                       required maxlength="200" placeholder="Ví dụ: Thiết bị Âm thanh">
+            </div>
+
+            <div class="form-field">
+                <label for="category-icon">Biểu tượng / Đường dẫn Icon</label>
+                <input type="text" id="category-icon" name="icon" class="form-control"
+                       maxlength="255" placeholder="Ví dụ: category/audio.svg">
+            </div>
+
+            <p id="category-form-error" class="field-error" role="alert" hidden></p>
+
+            <div class="gql-dialog-actions">
+                <button type="submit" formmethod="dialog" formnovalidate value="cancel" class="btn btn-outline">
+                    Hủy
+                </button>
+                <button type="submit" id="category-submit-btn" class="btn btn-primary">
+                    Lưu Category
+                </button>
+            </div>
+        </form>
+    </dialog>
+
+    <dialog id="confirm-delete-dialog" class="gql-dialog gql-dialog-sm" closedby="any" aria-labelledby="confirm-delete-title">
+        <div class="gql-dialog-head">
+            <h3 id="confirm-delete-title">Xác nhận xóa bản ghi</h3>
+            <form method="dialog" class="dialog-close-form">
+                <button type="submit" class="dialog-close-btn" aria-label="Đóng hộp thoại">&times;</button>
+            </form>
+        </div>
+        <div class="gql-dialog-body">
+            <p id="confirm-delete-message" class="gql-confirm-text">
+                Bạn có chắc chắn muốn xóa mục đã chọn?
+            </p>
+            <form method="dialog" class="gql-dialog-actions">
+                <button type="submit" value="cancel" class="btn btn-outline">
+                    Hủy bỏ
+                </button>
+                <button type="button" id="btn-confirm-delete" class="btn btn-danger-solid">
+                    Xác nhận Xóa
+                </button>
+            </form>
+        </div>
+    </dialog>
+
+</main>
+
+<footer th:replace="~{fragments/layout :: footer}"></footer>
+
+</body>
+</html>

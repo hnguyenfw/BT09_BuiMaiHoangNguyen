@@ -22,14 +22,39 @@
     <mvc:resources mapping="/images/**" location="/images/"/>
     <mvc:resources mapping="/*.html" location="/"/>
 
-    <!-- 4. Cấu hình ViewResolver phân giải tên View logic sang file JSP trong /WEB-INF/views/ -->
+    <!-- 4A. Cấu hình Thymeleaf ViewResolver (ưu tiên order=1 khi tồn tại file trong /WEB-INF/templates/*.html) -->
+    <bean id="thymeleafTemplateResolver" class="org.thymeleaf.spring5.templateresolver.SpringResourceTemplateResolver">
+        <property name="prefix" value="/WEB-INF/templates/"/>
+        <property name="suffix" value=".html"/>
+        <property name="templateMode" value="HTML"/>
+        <property name="characterEncoding" value="UTF-8"/>
+        <property name="cacheable" value="false"/>
+        <property name="checkExistence" value="true"/>
+    </bean>
+
+    <bean id="thymeleafTemplateEngine" class="org.thymeleaf.spring5.SpringTemplateEngine">
+        <property name="templateResolver" ref="thymeleafTemplateResolver"/>
+        <property name="templateEngineMessageSource" ref="messageSource"/>
+        <property name="enableSpringELCompiler" value="true"/>
+    </bean>
+
+    <bean id="thymeleafViewResolver" class="org.thymeleaf.spring5.view.ThymeleafViewResolver">
+        <property name="templateEngine" ref="thymeleafTemplateEngine"/>
+        <property name="characterEncoding" value="UTF-8"/>
+        <property name="contentType" value="text/html; charset=UTF-8"/>
+        <property name="viewNames" value="thymeleaf/*"/>
+        <property name="order" value="1"/>
+    </bean>
+
+    <!-- 4B. Cấu hình JSP ViewResolver (order=2 phân giải các file JSP trong /WEB-INF/views/*.jsp) -->
     <bean id="viewResolver" class="org.springframework.web.servlet.view.InternalResourceViewResolver">
         <property name="viewClass" value="org.springframework.web.servlet.view.JstlView"/>
         <property name="prefix" value="/WEB-INF/views/"/>
         <property name="suffix" value=".jsp"/>
+        <property name="order" value="2"/>
     </bean>
 
-    <!-- 5. Tính năng mở rộng: Đa ngôn ngữ (i18n) -->
+    <!-- 5. Tính năng mở rộng: Đa ngôn ngữ (i18n) dùng chung cho cả Thymeleaf và JSP -->
     <bean id="messageSource" class="org.springframework.context.support.ReloadableResourceBundleMessageSource">
         <property name="basename" value="classpath:messages"/>
         <property name="defaultEncoding" value="UTF-8"/>

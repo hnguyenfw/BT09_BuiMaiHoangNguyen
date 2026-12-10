@@ -6,6 +6,7 @@
     <title>Spring MVC Static Entry - index.html</title>
     <link rel="stylesheet" href="resources/css/style.css">
     <link rel="stylesheet" href="css/mystyles.css">
+    <link rel="stylesheet" href="css/graphql-thymeleaf.css">
 </head>
 <body>
 <header class="site-header">
@@ -13,26 +14,45 @@
         <div>
             <span class="badge">Static Resource &bull; &lt;mvc:resources mapping="/*.html" location="/"/&gt;</span>
             <h1>Spring MVC Web Application (WAR)</h1>
-            <p class="subtitle">Tệp tĩnh <code>/index.html</code> được phục vụ trực tiếp qua luồng <code>&lt;mvc:resources/&gt;</code>.</p>
+            <p class="subtitle">Tệp tĩnh <code>/index.html</code> kết nối trực tiếp tới cổng <strong>Thymeleaf + GraphQL AJAX</strong>, JSP/JSTL &amp; RESTful API.</p>
         </div>
-        <nav class="main-nav">
-            <a href="home" class="nav-link active">Vào Dashboard JSP &rarr;</a>
+        <nav class="main-nav" aria-label="Điều hướng chính">
+            <a href="thymeleaf/home" class="nav-link active">Trang chủ Thymeleaf + GraphQL AJAX &rarr;</a>
+            <a href="thymeleaf/manage" class="nav-link">CRUD &amp; Phân trang GraphQL</a>
+            <a href="home" class="nav-link">Vào Dashboard JSP</a>
             <a href="products" class="nav-link">Danh mục Sản phẩm</a>
             <a href="ajax" class="nav-link">Quản trị AJAX</a>
         </nav>
     </div>
 </header>
-<main class="container">
+<main class="container gql-app">
+    <section class="card hero-banner">
+        <img src="images/placeholder.svg" alt="GraphQL and Thymeleaf Portal" width="72" height="72">
+        <div>
+            <span class="pill">Mới &bull; Thymeleaf 3.1 + GraphQL Java (POST /graphql)</span>
+            <h2>Cổng Thương Mại Thymeleaf &amp; GraphQL AJAX</h2>
+            <p class="muted">
+                Hiển thị tất cả Product sắp xếp giá từ thấp đến cao (<code>productsSortedByPriceAsc</code>),
+                lọc sản phẩm thuộc 01 Category (<code>productsByCategory</code>) và quản trị CRUD + tìm kiếm + phân trang
+                trên 2 bảng <strong>Product</strong> &amp; <strong>Category</strong>.
+            </p>
+            <div class="detail-actions" style="flex-wrap: wrap;">
+                <a href="thymeleaf/home" class="btn btn-primary">Trang chủ Thymeleaf + GraphQL AJAX</a>
+                <a href="thymeleaf/manage" class="btn btn-outline">CRUD &amp; Phân trang GraphQL</a>
+            </div>
+        </div>
+    </section>
+
     <section class="card hero-banner">
         <img src="images/placeholder.svg" alt="Spring MVC Architecture" width="72" height="72">
         <div>
-            <h2>Kiến trúc phân tầng XML Context đã sẵn sàng</h2>
+            <h2>Kiến trúc phân tầng XML Context &amp; RESTful API (JSP/JSTL)</h2>
             <p class="muted">
                 Điểm vào <code>WEB-INF/web.xml</code> nạp <code>root-context.xml</code> qua <code>ContextLoaderListener</code>
                 và <code>servlet-context.xml</code> qua <code>DispatcherServlet</code>.
             </p>
-            <div class="detail-actions">
-                <a href="home" class="btn btn-primary">Mở Trang chủ MVC (/home)</a>
+            <div class="detail-actions" style="flex-wrap: wrap;">
+                <a href="home" class="btn btn-outline">Mở Trang chủ MVC (/home)</a>
                 <a href="products/new" class="btn btn-outline">Tạo Sản phẩm (@ModelAttribute)</a>
                 <a href="api/v1/categories" class="btn btn-outline">Xem JSON Categories</a>
                 <a href="api/v1/products" class="btn btn-outline">Xem JSON Products</a>

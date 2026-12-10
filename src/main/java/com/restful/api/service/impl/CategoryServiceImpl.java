@@ -1,5 +1,6 @@
 package com.restful.api.service.impl;
 
+import com.restful.api.dto.PageResult;
 import com.restful.api.entity.Category;
 import com.restful.api.entity.Product;
 import com.restful.api.repository.CategoryRepository;
@@ -9,6 +10,10 @@ import com.restful.api.util.ResourceNotFoundException;
 import java.util.List;
 import java.util.Optional;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -49,6 +54,22 @@ public class CategoryServiceImpl implements CategoryService {
             return Optional.empty();
         }
         return categoryRepository.findByNameIgnoreCase(name.trim());
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResult<Category> searchPaginated(String keyword, int page, int size) {
+        int safePage = Math.max(page, 0);
+        int safeSize = (size <= 0) ? 5 : Math.min(size, 50);
+        Pageable pageable = PageRequest.of(safePage, safeSize, Sort.by("id").ascending());
+
+        Page<Category> pageData;
+        if (keyword != null && !keyword.isBlank()) {
+            pageData = categoryRepository.findByNameContainingIgnoreCase(keyword.trim(), pageable);
+        } else {
+            pageData = categoryRepository.findAll(pageable);
+        }
+        return PageResult.from(pageData);
     }
 
     @Override

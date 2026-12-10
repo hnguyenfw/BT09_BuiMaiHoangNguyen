@@ -26,10 +26,13 @@
         <hibernate.version>5.6.15.Final</hibernate.version>
         <bytebuddy.version>1.14.18</bytebuddy.version>
 
-        <!-- Servlet, View (JSP/JSTL) & Logging Versions -->
+        <!-- Servlet, View (JSP/JSTL & Thymeleaf 3.1), Embedded Tomcat & Logging Versions -->
         <servlet-api.version>4.0.1</servlet-api.version>
         <jsp-api.version>2.3.3</jsp-api.version>
         <jstl.version>1.2</jstl.version>
+        <thymeleaf.version>3.1.2.RELEASE</thymeleaf.version>
+        <graphql-java.version>19.11</graphql-java.version>
+        <tomcat.version>9.0.96</tomcat.version>
         <commons-logging.version>1.2</commons-logging.version>
         <slf4j.version>1.7.36</slf4j.version>
 
@@ -72,6 +75,21 @@
             <scope>provided</scope>
         </dependency>
 
+        <!-- Embedded Apache Tomcat 9 (scope=provided: cho phép chạy trực tiếp hàm main trong IDE mà không đóng gói thừa vào file .war) -->
+        <dependency>
+            <groupId>org.apache.tomcat.embed</groupId>
+            <artifactId>tomcat-embed-core</artifactId>
+            <version>${tomcat.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
+        <dependency>
+            <groupId>org.apache.tomcat.embed</groupId>
+            <artifactId>tomcat-embed-jasper</artifactId>
+            <version>${tomcat.version}</version>
+            <scope>provided</scope>
+        </dependency>
+
         <!-- Apache Commons Logging -->
         <dependency>
             <groupId>commons-logging</groupId>
@@ -94,6 +112,22 @@
             <groupId>javax.servlet</groupId>
             <artifactId>jstl</artifactId>
             <version>${jstl.version}</version>
+            <scope>compile</scope>
+        </dependency>
+
+        <!-- Thymeleaf 3.1 tích hợp Spring MVC 5 (hỗ trợ song song với JSP) -->
+        <dependency>
+            <groupId>org.thymeleaf</groupId>
+            <artifactId>thymeleaf-spring5</artifactId>
+            <version>${thymeleaf.version}</version>
+            <scope>compile</scope>
+        </dependency>
+
+        <!-- GraphQL Java Engine cho endpoint /graphql -->
+        <dependency>
+            <groupId>com.graphql-java</groupId>
+            <artifactId>graphql-java</artifactId>
+            <version>${graphql-java.version}</version>
             <scope>compile</scope>
         </dependency>
 
@@ -256,6 +290,17 @@
                 <groupId>org.apache.maven.plugins</groupId>
                 <artifactId>maven-surefire-plugin</artifactId>
                 <version>${maven-surefire-plugin.version}</version>
+            </plugin>
+
+            <!-- Cho phép chạy trực tiếp hàm main bằng lệnh: .\mvnw.cmd compile exec:java -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.2.0</version>
+                <configuration>
+                    <mainClass>com.restful.api.ApiApplication</mainClass>
+                    <classpathScope>test</classpathScope>
+                </configuration>
             </plugin>
         </plugins>
     </build>
